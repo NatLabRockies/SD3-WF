@@ -80,6 +80,14 @@
 		<svg {@attach graph(axis.line(selected_line.id, 'voltage')!)} class="chart"></svg>
 	</div>
 	<div class="card cell-md">
+		<h2 class="card-title">Active Power</h2>
+		<svg {@attach graph(axis.line(selected_line.id, 'active_power')!)} class="chart"></svg>
+	</div>
+	<div class="card cell-md">
+		<h2 class="card-title">Reactive Power</h2>
+		<svg {@attach graph(axis.line(selected_line.id, 'reactive_power')!)} class="chart"></svg>
+	</div>
+	<div class="card cell-md">
 		<h2 class="card-title">Building Power</h2>
 		<svg {@attach graph(axis.building_fleet('net_power'))} class="chart"></svg>
 	</div>

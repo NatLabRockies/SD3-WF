@@ -60,13 +60,23 @@
 			></svg>
 		</div>
 		<div class="card cell-md">
-			<h2 class="card-title">Total Power</h2>
+			<h2 class="card-title">Building Power</h2>
 			<svg
 				class="chart"
 				{@attach graph(axis.building(load_baseline_data.building, load_data.building, 'power'))}
 			></svg>
 		</div>
+	{:else}
+		<div class="card cell-md">
+			<h2 class="card-title">Net Power</h2>
+			<svg class="chart" {@attach graph(axis.load(load_baseline_data, load_data, 'active_power'))}
+			></svg>
+		</div>
 	{/if}
+	<div class="card cell-md">
+		<h2 class="card-title">Voltage</h2>
+		<svg class="chart" {@attach graph(axis.load(load_baseline_data, load_data, 'voltage'))}></svg>
+	</div>
 </div>
 {#if load_data.battery && load_baseline_data.battery}
 	<div class="header-card">

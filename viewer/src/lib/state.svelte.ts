@@ -15,9 +15,9 @@ let seconds_brush: [number, number] = $state([0, 0]);
 let ready = $state(false);
 
 export async function init() {
-	feeder = await Feeder.load(asset(`/feeders/feeder.buff`));
-	scenario = await Scenario.load(asset(`/scenarios/api-attack.buff`));
-	baseline_scenario = await Scenario.load(asset(`/scenarios/baseline.buff`));
+	feeder = await Feeder.load(asset(`/feeders/sd3_feeder.buff`));
+	scenario = await Scenario.load(asset(`/scenarios/sd3_api_attack.buff`));
+	baseline_scenario = await Scenario.load(asset(`/scenarios/sd3_baseline.buff`));
 	seconds_brush = [0, scenario.date_to_seconds(scenario.end_date)];
 	ready = true;
 }

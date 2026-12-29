@@ -205,6 +205,7 @@ export class Scenario {
 	readonly battery_fleet: BatteryFleetPoint[] = [];
 	readonly buildings: Map<number, BuildingData> = new Map();
 	readonly building_fleet: BuildingTimePoint[] = [];
+	readonly load_fleet: LoadTimePoint[] = [];
 	/** Set of load IDs that have an attached battery. */
 	readonly battery_loads: Set<number> = new Set();
 	readonly cyber: CyberData;
@@ -247,18 +248,35 @@ export class Scenario {
 			});
 		}
 
+		let load_count = 0;
 		for (const load of scenario.loads) {
 			if (!load.timeseries || !load.id) continue;
+			load_count++;
 			this.components.set(load.id, {
 				type: 'load',
-				timeseries: load.timeseries.map((tp) => ({
-					seconds: required(tp.seconds, 'load.seconds'),
-					voltage: required(tp.voltage, 'load.voltage'),
-					current: required(tp.current, 'load.current'),
-					active_power: required(tp.activePower, 'load.activePower'),
-					reactive_power: required(tp.reactivePower, 'load.reactivePower')
-				}))
+				timeseries: load.timeseries.map((tp, i) => {
+					const point: LoadTimePoint = {
+						seconds: required(tp.seconds, 'load.seconds'),
+						voltage: required(tp.voltage, 'load.voltage'),
+						current: required(tp.current, 'load.current'),
+						active_power: required(tp.activePower, 'load.activePower'),
+						reactive_power: required(tp.reactivePower, 'load.reactivePower')
+					};
+					if (this.load_fleet.length <= i) {
+						this.load_fleet[i] = { ...point };
+					} else {
+						const fleet_point = this.load_fleet[i];
+						fleet_point.voltage += point.voltage;
+						fleet_point.current += point.current;
+						fleet_point.active_power += point.active_power;
+						fleet_point.reactive_power += point.reactive_power;
+					}
+					return point;
+				})
 			});
+		}
+		for (const fleet_point of this.load_fleet) {
+			fleet_point.voltage /= load_count;
 		}
 
 		for (const cap of scenario.capacitors) {

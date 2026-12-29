@@ -11,37 +11,37 @@
 			'Baseline',
 			{
 				name: 'Baseline',
-				path: asset('/scenarios/baseline.buff')
+				path: asset('/scenarios/sd3_baseline.buff')
 			}
 		],
 		[
 			'API Attack',
 			{
 				name: 'API Attack',
-				path: asset('/scenarios/api-attack.buff')
+				path: asset('/scenarios/sd3_api_attack.buff')
+			}
+		],
+		[
+			'api-mitigation',
+			{
+				name: 'API Mitigation',
+				path: asset('/scenarios/sd3_api_mitigation.buff')
+			}
+		],
+		[
+			'dns-attack',
+			{
+				name: 'DNS Attack',
+				path: asset('/scenarios/sd3_dns_attack.buff')
+			}
+		],
+		[
+			'dns-mitigation',
+			{
+				name: 'DNS Mitigation',
+				path: asset('/scenarios/sd3_dns_mitigation.buff')
 			}
 		]
-		// [
-		// 	'api-mitigation',
-		// 	{
-		// 		name: 'API Mitigation',
-		// 		path: asset('/scenarios/api-mitigation.buff')
-		// 	}
-		// ],
-		// [
-		// 	'dns-attack',
-		// 	{
-		// 		name: 'DNS Attack',
-		// 		path: asset('/scenarios/dns-attack.buff')
-		// 	}
-		// ],
-		// [
-		// 	'dns-mitigation',
-		// 	{
-		// 		name: 'DNS Mitigation',
-		// 		path: asset('/scenarios/dns-mitigation.buff')
-		// 	}
-		// ]
 	]);
 </script>
 
@@ -53,12 +53,12 @@
 </script>
 
 <select
-	value={scenario?.name}
+	value={scenario?.path}
 	onchange={(e) => {
-		const id = e.currentTarget.value;
-		const scenario_spec = scenarios.get(id);
+		const path = e.currentTarget.value;
+		const scenario_spec = Array.from(scenarios.values()).find((spec) => spec.path === path);
 		if (!scenario_spec) {
-			console.error(`Scenario with id ${id} not found`);
+			console.error(`Scenario with path ${path} not found`);
 			return;
 		}
 		Scenario.load(scenario_spec.path).then((loaded_scenario) => {
@@ -69,7 +69,7 @@
 		});
 	}}
 >
-	{#each scenarios.entries() as [id, scenario] (id)}
-		<option value={id}>{scenario.name}</option>
+	{#each scenarios.entries() as [id, spec] (id)}
+		<option value={spec.path}>{spec.name}</option>
 	{/each}
 </select>

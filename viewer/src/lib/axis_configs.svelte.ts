@@ -10,6 +10,8 @@ import type {
 	LineTimeSeriesData,
 	BusTimeSeriesData,
 	BusTimePoint,
+	LoadTimePoint,
+	LoadTimeSeriesData,
 	Scenario,
 	LineTimePoint
 } from '$lib/scenario';
@@ -295,6 +297,102 @@ export function bus(
 		a.y_range = [1.0, 1.05];
 	}
 	return a;
+}
+
+export type LoadVariable = Exclude<keyof LoadTimePoint, 'seconds'>;
+export function load(id: number, variable_name: LoadVariable): Axis<LoadTimePoint> | undefined;
+export function load(
+	baseline: LoadTimeSeriesData,
+	scenario: LoadTimeSeriesData,
+	variable_name: LoadVariable
+): Axis<LoadTimePoint>;
+export function load(
+	baseline_or_id: LoadTimeSeriesData | number,
+	scenario_or_variable_name: LoadTimeSeriesData | LoadVariable,
+	variable_name?: LoadVariable
+): Axis<LoadTimePoint> | undefined {
+	const { baseline, scenario, ...params } = resolve_pair(
+		(s, id) => {
+			const c = s.components.get(id);
+			return c?.type === 'load' ? c : undefined;
+		},
+		baseline_or_id,
+		scenario_or_variable_name,
+		variable_name
+	);
+	if (!baseline || !scenario) {
+		return undefined;
+	}
+	variable_name = params.variable_name;
+	const title = {
+		voltage: 'Load Voltage',
+		current: 'Load Current',
+		active_power: 'Load Active Power',
+		reactive_power: 'Load Reactive Power'
+	}[variable_name];
+	const units = {
+		voltage: 'p.u.',
+		current: 'A',
+		active_power: 'kW',
+		reactive_power: 'kVAR'
+	}[variable_name];
+	const axis: Axis<LoadTimePoint> = {
+		title,
+		units,
+		series: [
+			{
+				name: app_state.scenario.name,
+				data: scenario.timeseries,
+				color: colors.scenario.to_css()
+			},
+			{
+				name: app_state.baseline_scenario.name,
+				data: baseline.timeseries,
+				color: colors.baseline.to_css()
+			}
+		],
+		y_accessor: (d) => d[variable_name]
+	};
+	if (variable_name === 'voltage') {
+		axis.y_range = [1.0, 1.05];
+	}
+	return axis;
+}
+
+export function load_fleet(variable_name: LoadVariable): Axis<LoadTimePoint> {
+	const title = {
+		voltage: 'Load Fleet Mean Voltage',
+		current: 'Load Fleet Total Current',
+		active_power: 'Load Fleet Total Active Power',
+		reactive_power: 'Load Fleet Total Reactive Power'
+	}[variable_name];
+	const units = {
+		voltage: 'p.u.',
+		current: 'A',
+		active_power: 'kW',
+		reactive_power: 'kVAR'
+	}[variable_name];
+	const axis: Axis<LoadTimePoint> = {
+		title,
+		units,
+		series: [
+			{
+				name: app_state.scenario.name,
+				color: colors.scenario.to_css(),
+				data: app_state.scenario.load_fleet
+			},
+			{
+				name: app_state.baseline_scenario.name,
+				color: colors.baseline.to_css(),
+				data: app_state.baseline_scenario.load_fleet
+			}
+		],
+		y_accessor: (d) => d[variable_name]
+	};
+	if (variable_name === 'voltage') {
+		axis.y_range = [1.0, 1.05];
+	}
+	return axis;
 }
 
 export type BuildingVariable = Exclude<keyof BuildingTimePoint, 'seconds'>;
