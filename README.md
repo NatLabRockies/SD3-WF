@@ -14,7 +14,7 @@ SD3-WF addresses this gap by connecting learners with novel, cross-domain datase
 
 - **Students** in energy systems, cybersecurity, or electrical engineering programs
 - **Professionals** seeking hands-on familiarity with DER cyber-physical systems
-- **Educators** looking for open curriculum to accompany grid-edge cybersecurity instruction
+- **Educators** looking for open curriculum to accompany grid-edge cybersecurity instruction. As part of this work, a course developed by Clark Atlanta University. [Click here to browse course materials](https://cybergrid.visidel.org/).
 
 ## Repository structure
 
